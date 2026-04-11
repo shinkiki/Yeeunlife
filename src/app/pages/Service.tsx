@@ -1,13 +1,14 @@
 import { motion } from "motion/react";
-import { CheckCircle2, TrendingDown, Clock, ShieldAlert } from "lucide-react";
+import { CheckCircle2, TrendingDown, Clock, ShieldAlert, Sparkles } from "lucide-react";
+import { products, serviceBenefits, serviceTimeline, siteContent } from "../content/siteContent";
 
 export default function Service() {
   const comparisons = [
-    { label: "가입비/월납입금", prepaid: "매월 3~5만원 납부", postpaid: "0원 (없음)" },
-    { label: "상품 변경/해지", prepaid: "해지시 위약금 발생", postpaid: "자유로운 상품 선택" },
-    { label: "물가 상승 시", prepaid: "추가 비용 발생 우려", postpaid: "현재가 기준 합리적 비용" },
-    { label: "부도/폐업 시", prepaid: "납입금 손실 위험", postpaid: "피해 발생 0%" },
-    { label: "결제 시점", prepaid: "선불(장례 전)", postpaid: "후불(장례 종료 후 전액)" },
+    { label: "월 납입금", prepaid: "가입 후 매월 분할 납입", postpaid: "월 납입금 없음" },
+    { label: "결제 시점", prepaid: "장례 전 선납 중심", postpaid: "장례 행사 후 전액 정산" },
+    { label: "위약금/환급 이슈", prepaid: "해지·환급 관련 분쟁 가능", postpaid: "환급 거부·위약금 부담 없음" },
+    { label: "부도/폐업 리스크", prepaid: "선납금 피해 가능", postpaid: "선납금 피해 우려 없음" },
+    { label: "상품 선택", prepaid: "약정 중심 운영", postpaid: "상황에 맞는 맞춤 선택 가능" },
   ];
 
   return (
@@ -23,8 +24,8 @@ export default function Service() {
           </motion.h1>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full mb-8"></div>
           <p className="text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed font-medium">
-            미리 돈을 낼 필요가 전혀 없는 <br className="md:hidden" />
-            <span className="text-amber-600 font-bold">100% 안심 후불제 상조</span>입니다.
+            미리 돈을 낼 필요가 없는 <br className="md:hidden" />
+            <span className="text-amber-600 font-bold">{siteContent.brandName} 후불제 상조</span>입니다.
           </p>
         </div>
 
@@ -35,25 +36,22 @@ export default function Service() {
             후불제 상조란?
           </h2>
           <p className="text-lg text-slate-600 leading-relaxed mb-6">
-            기존 선불제 상조와 달리 매월 가입비나 월 납입금을 미리 내지 않습니다. 장례가 발생했을 때 바로 전화를 주시면, 장례지도사가 출동하여 모든 장례 절차를 마친 후, <strong className="text-slate-900">발인 전에 사용하신 상품에 대한 비용만 결제</strong>하는 가장 합리적이고 안전한 상조 서비스입니다.
+            현 상조회사 체계는 상조상품 가입 후 매월 선택상품에 대한 금액을 일정기간 나누어 납입하는 동안 선불제 상조라 칭하며 이와 반대로 월 납입금이 없이 장례 행사 후에 전액을 납입 하는 방식을 후불제 상조라 합니다.
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-            <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-col items-center text-center">
-              <TrendingDown className="w-12 h-12 text-blue-600 mb-4" />
-              <h3 className="font-bold text-slate-900 mb-2">비용 절감 효과</h3>
-              <p className="text-sm text-slate-600">불필요한 영업비나 광고비가 빠진 거품 없는 투명한 실비 정산으로 기존 상조 대비 약 30% 저렴합니다.</p>
-            </div>
-            <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-col items-center text-center">
-              <Clock className="w-12 h-12 text-blue-600 mb-4" />
-              <h3 className="font-bold text-slate-900 mb-2">언제든 즉시 이용</h3>
-              <p className="text-sm text-slate-600">회원가입이 되어 있지 않아도, 전화 한 통이면 2시간 이내에 전국 어디든 즉시 출동합니다.</p>
-            </div>
-            <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-col items-center text-center">
-              <ShieldAlert className="w-12 h-12 text-blue-600 mb-4" />
-              <h3 className="font-bold text-slate-900 mb-2">안전성 보장</h3>
-              <p className="text-sm text-slate-600">폐업으로 인한 납입금 손실이나 해지 위약금 걱정이 전혀 없는 가장 안전한 방식입니다.</p>
-            </div>
+            {serviceBenefits.map((benefit, index) => {
+              const icons = [TrendingDown, Clock, Sparkles];
+              const Icon = icons[index];
+
+              return (
+                <div key={benefit.title} className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                  <Icon className="w-12 h-12 text-blue-600 mb-4" />
+                  <h3 className="font-bold text-slate-900 mb-2">{benefit.title}</h3>
+                  <p className="text-sm text-slate-600">{benefit.description}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -61,7 +59,7 @@ export default function Service() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
           <div className="p-8 border-b border-slate-100 bg-slate-900 text-white">
             <h2 className="text-2xl font-bold mb-2">선불제 vs 예은라이프 후불제 비교</h2>
-            <p className="text-slate-400">왜 예은라이프 후불제를 선택해야 하는지 한눈에 확인하세요.</p>
+            <p className="text-slate-400">브로슈어 안내 기준으로 핵심 차이를 한눈에 정리했습니다.</p>
           </div>
           
           <div className="overflow-x-auto">
@@ -89,30 +87,52 @@ export default function Service() {
           </div>
         </div>
 
+        <div className="mt-20 bg-white rounded-2xl shadow-sm border border-slate-100 p-8 md:p-12">
+          <h2 className="text-3xl font-bold text-slate-900 mb-10 text-center">상품 구성 요약</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {products.map((product) => (
+              <div key={product.id} className="rounded-2xl border border-slate-200 p-6">
+                <div className="flex items-center justify-between gap-4 mb-4">
+                  <h3 className="text-2xl font-bold text-slate-900">{product.name}</h3>
+                  <p className="text-2xl font-black text-amber-600">{product.price}</p>
+                </div>
+                <p className="text-slate-600 mb-4">{product.description}</p>
+                <ul className="space-y-3">
+                  {product.sections.slice(0, 6).map((section) => (
+                    <li key={section.title} className="text-sm text-slate-700">
+                      <span className="font-bold text-slate-900">{section.title}</span>
+                      <span> {section.items.join(" / ")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Process Step */}
         <div className="mt-20">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">장례 진행 절차</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {[
-              { step: "01", title: "장례 접수", desc: "1588-1234로 24시간 전화 접수 및 출동 요청" },
-              { step: "02", title: "지도사 출동", desc: "2시간 이내 빈소 도착 및 장례 일정 상담" },
-              { step: "03", title: "장례 진행", desc: "입관, 발인 등 3일간 밀착 진행 및 가족 지원" },
-              { step: "04", title: "사후 결제", desc: "모든 절차 종료 후 선택한 상품에 따른 투명한 결제" },
-            ].map((s, i) => (
+          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">장례 진행 절차 안내 (3일 동안 장례 절차 안내)</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {serviceTimeline.map((s, i) => (
               <motion.div 
-                key={i}
+                key={s.day}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden"
               >
-                <div className="text-5xl font-black text-slate-50 absolute -top-2 -right-2 select-none pointer-events-none">
-                  {s.step}
-                </div>
-                <div className="text-amber-500 font-bold text-xl mb-4 relative z-10">{s.step}</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2 relative z-10">{s.title}</h3>
-                <p className="text-slate-600 relative z-10">{s.desc}</p>
+                <div className="text-amber-500 font-bold text-xl mb-4 relative z-10">{s.day}</div>
+                <h3 className="text-xl font-bold text-slate-900 mb-4 relative z-10">{s.title}</h3>
+                <ul className="space-y-2 text-slate-600 relative z-10">
+                  {s.steps.map((step) => (
+                    <li key={step} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-amber-500 mt-1 shrink-0" />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>

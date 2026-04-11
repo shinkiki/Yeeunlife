@@ -1,5 +1,6 @@
-import { ShieldCheck, Heart, Leaf } from "lucide-react";
+import { ShieldCheck, Heart, Leaf, PhoneCall, MessageSquareText } from "lucide-react";
 import { motion } from "motion/react";
+import { sharedAdditionalServices, siteContent } from "../content/siteContent";
 
 export default function Company() {
   return (
@@ -10,11 +11,12 @@ export default function Company() {
           <h1 className="text-4xl font-bold text-slate-900 mb-6">회사소개</h1>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full mb-8"></div>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            예은라이프는 유가족의 슬픔을 함께 나누고, 고인의 마지막 가시는 길을 존엄하고 평안하게 모시는 데 최선을 다하고 있습니다.
+            {siteContent.brandName}는 {siteContent.legalName}의 장례 토탈 서비스 브랜드로,
+            후불제 원칙에 기반한 합리적인 장례 서비스를 안내합니다.
           </p>
         </div>
 
-        {/* CEO Greeting */}
+        {/* Brand Greeting */}
         <div className="flex flex-col md:flex-row items-center gap-12 mb-32">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -36,26 +38,29 @@ export default function Company() {
             className="w-full md:w-1/2"
           >
             <h2 className="text-3xl font-bold text-slate-900 mb-6 leading-tight">
-              진심을 다하는 위로,<br/>
-              정직한 장례 문화의 시작
+              믿음과 신뢰의 기업,<br/>
+              품격 있는 후불 장례 서비스
             </h2>
             <div className="space-y-4 text-slate-600 leading-relaxed mb-8">
               <p>
-                안녕하십니까, 예은라이프 대표 김예은입니다.
+                {siteContent.heroSubtitle}
               </p>
               <p>
-                사랑하는 사람을 떠나보내는 것은 누구에게나 피할 수 없는, 그러나 가장 견디기 힘든 순간입니다. 그 경황없고 힘든 시기에, 유가족들이 장례 절차나 비용 문제로 또 다른 상처를 받지 않기를 바라는 마음에서 예은라이프를 설립했습니다.
+                {siteContent.heroDescription}
               </p>
               <p>
-                기존 상조 업계의 불투명한 관행과 과도한 선납금 제도를 탈피하여, 장례가 모두 끝난 뒤 정산하는 100% 후불제 상조를 도입했습니다. 저희 예은라이프는 내 가족의 일처럼 진심을 다해 모시고, 거품 없는 정직한 가격으로 유가족의 부담을 덜어드리겠습니다.
-              </p>
-              <p>
-                마지막 가시는 길이 헛되지 않도록, 가장 정성스럽고 품격 있게 모실 것을 약속드립니다. 감사합니다.
+                {siteContent.greeting}
               </p>
             </div>
-            <div className="mt-8">
-              <p className="text-xl font-bold text-slate-900">대표이사 김예은</p>
-              <p className="text-amber-600 font-medium">예은라이프 상조</p>
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5">
+                <p className="text-sm text-slate-500 mb-2">대표번호</p>
+                <p className="text-xl font-bold text-slate-900">{siteContent.representativePhone}</p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5">
+                <p className="text-sm text-slate-500 mb-2">24시간 상담</p>
+                <p className="text-xl font-bold text-slate-900">{siteContent.emergencyPhone}</p>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -108,6 +113,51 @@ export default function Company() {
           </div>
         </div>
 
+        <div className="mt-24 grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-8">
+          <div className="bg-slate-50 border border-slate-200 rounded-3xl p-10">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">행정 및 부가서비스</h2>
+            <div className="space-y-4 text-slate-600">
+              {sharedAdditionalServices.map((service) => (
+                <p key={service} className="flex items-start gap-3">
+                  <span className="text-amber-600 font-bold">※</span>
+                  <span>{service}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-slate-900 text-white rounded-3xl p-10">
+            <h2 className="text-2xl font-bold mb-8">연락 및 채널 안내</h2>
+            <div className="space-y-6">
+              <div className="flex gap-4">
+                <PhoneCall className="w-6 h-6 text-amber-400 mt-1" />
+                <div>
+                  <p className="text-slate-400 text-sm">대표번호</p>
+                  <p className="text-2xl font-bold">{siteContent.representativePhone}</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <PhoneCall className="w-6 h-6 text-amber-400 mt-1" />
+                <div>
+                  <p className="text-slate-400 text-sm">24시간 상담</p>
+                  <p className="text-2xl font-bold">{siteContent.emergencyPhone}</p>
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <MessageSquareText className="w-6 h-6 text-amber-400 mt-1" />
+                <div>
+                  <p className="text-slate-400 text-sm">네이버 채널</p>
+                  <p className="text-xl font-bold">{siteContent.naverChannel}</p>
+                </div>
+              </div>
+              <div className="pt-6 border-t border-slate-800 text-sm text-slate-400 leading-relaxed">
+                상호 {siteContent.legalName}<br />
+                서비스명 {siteContent.serviceName}<br />
+                브랜드 {siteContent.brandName}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

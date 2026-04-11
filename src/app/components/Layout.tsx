@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from "react-router";
 import { Phone, HeartHandshake, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { siteContent } from "../content/siteContent";
 
 export function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,11 +24,13 @@ export function Layout() {
         {/* Top bar with phone number */}
         <div className="bg-slate-900 text-slate-100 py-2">
           <div className="container mx-auto px-4 flex justify-between items-center text-sm">
-            <span className="hidden sm:inline">정직하고 투명한 후불제 상조 전문기업</span>
+            <span className="hidden sm:inline">{siteContent.topBarText}</span>
             <div className="flex items-center gap-2 font-medium ml-auto">
               <Phone className="w-4 h-4 text-amber-400" />
-              <span>24시간 장례상담</span>
-              <span className="text-amber-400 font-bold text-lg tracking-wider">1588-1234</span>
+              <span>대표번호</span>
+              <span className="text-amber-400 font-bold text-lg tracking-wider">
+                {siteContent.representativePhone}
+              </span>
             </div>
           </div>
         </div>
@@ -109,37 +112,40 @@ export function Layout() {
             <div>
               <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
                 <HeartHandshake className="w-6 h-6 text-amber-500" />
-                <span>예은라이프</span>
+                <span>{siteContent.brandName}</span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400">
-                유가족의 슬픔을 함께 나누며,
-                <br />정직하고 투명한 후불제 상조 서비스로
-                <br />마지막 가시는 길을 정성껏 모십니다.
+                {siteContent.heroTitle}
+                <br />
+                {siteContent.heroSubtitle}
+                <br />
+                {siteContent.heroDescription}
               </p>
             </div>
             
             <div>
               <h3 className="text-white font-medium mb-4">고객센터</h3>
-              <div className="text-2xl font-bold text-amber-500 mb-2">1588-1234</div>
+              <div className="text-2xl font-bold text-amber-500 mb-2">{siteContent.representativePhone}</div>
               <p className="text-sm text-slate-400">
-                365일 24시간 장례상담 대기<br />
-                언제든 연락주시면 바로 달려가겠습니다.
+                24시간 상담 {siteContent.emergencyPhone}
+                <br />
+                네이버 채널 {siteContent.naverChannel}
               </p>
             </div>
 
             <div>
               <h3 className="text-white font-medium mb-4">회사정보</h3>
               <div className="text-sm text-slate-400 space-y-2">
-                <p>상호: 예은라이프 상조</p>
-                <p>대표자: 김예은</p>
-                <p>사업자등록번호: 123-45-67890</p>
-                <p>주소: 서울특별시 강남구 테헤란로 123, 4층</p>
+                <p>상호: {siteContent.legalName}</p>
+                <p>서비스명: {siteContent.serviceName}</p>
+                <p>브랜드: {siteContent.brandName}</p>
+                <p>24시간 상담: {siteContent.emergencyPhone}</p>
               </div>
             </div>
           </div>
           
           <div className="border-t border-slate-800 mt-8 pt-8 text-sm text-slate-500 text-center">
-            &copy; {new Date().getFullYear()} 예은라이프 상조. All rights reserved.
+            &copy; {new Date().getFullYear()} {siteContent.brandName}. All rights reserved.
           </div>
         </div>
       </footer>

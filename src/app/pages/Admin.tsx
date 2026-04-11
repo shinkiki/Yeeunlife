@@ -127,7 +127,7 @@ export default function Admin() {
                     <form onSubmit={handleAddBurial} className="space-y-4 bg-slate-50 p-6 rounded-xl border border-slate-100">
                       <div>
                         <label className="block text-sm font-medium mb-1">장지명</label>
-                        <input type="text" value={burialForm.title} onChange={e => setBurialForm({...burialForm, title: e.target.value})} className="w-full px-3 py-2 border rounded" required placeholder="예: 하늘공원 수목장" />
+                        <input type="text" value={burialForm.title} onChange={e => setBurialForm({...burialForm, title: e.target.value})} className="w-full px-3 py-2 border rounded" required placeholder="예: 수목장 안내 또는 장지명" />
                       </div>
                       <div>
                         <label className="block text-sm font-medium mb-1">위치/지역</label>

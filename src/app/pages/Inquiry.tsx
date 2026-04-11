@@ -1,32 +1,55 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Send, PhoneCall, MapPin, Clock } from "lucide-react";
+import { Send, PhoneCall, MessageSquareText, Clock, Building2 } from "lucide-react";
 import { toast, Toaster } from "sonner";
+import { supabase } from "../../lib/supabase";
+import { siteContent } from "../content/siteContent";
 
 export default function Inquiry() {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
-    type: "장례상담",
+    type: "장례접수",
     message: ""
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone || !formData.message) {
       toast.error("필수 항목을 모두 입력해주세요.");
       return;
     }
     
-    // API mock
-    setTimeout(() => {
+    setIsSubmitting(true);
+    
+    try {
+      const { error } = await supabase
+        .from('inquiries')
+        .insert([
+          {
+            name: formData.name,
+            phone: formData.phone,
+            type: formData.type,
+            message: formData.message,
+            created_at: new Date().toISOString(),
+          }
+        ]);
+
+      if (error) throw error;
+
       toast.success("상담 신청이 완료되었습니다. 곧 연락드리겠습니다.");
-      setFormData({ name: "", phone: "", type: "장례상담", message: "" });
-    }, 1000);
+      setFormData({ name: "", phone: "", type: "장례접수", message: "" });
+    } catch (error: any) {
+      console.error('Error submitting inquiry:', error);
+      toast.error(error.message || "상담 신청 중 오류가 발생했습니다. 다시 시도해 주세요.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -43,7 +66,7 @@ export default function Inquiry() {
           </motion.h1>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full mb-8"></div>
           <p className="text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            장례가 발생했거나 상담이 필요하신 경우<br className="md:hidden" />
+            장례 접수, 회원가입 문의, 상품 상담이 필요하신 경우<br className="md:hidden" />
             <span className="text-amber-600 font-bold">언제든 연락 주시기 바랍니다.</span>
           </p>
         </div>
@@ -57,14 +80,23 @@ export default function Inquiry() {
               <div className="flex items-start gap-4">
                 <PhoneCall className="w-8 h-8 text-amber-500 mt-1" />
                 <div>
-                  <h3 className="text-slate-400 text-sm font-medium mb-1">24시간 장례상담 / 긴급출동</h3>
-                  <div className="text-3xl font-bold text-amber-400 tracking-wider">1588-1234</div>
-                  <p className="text-slate-500 text-sm mt-2">전국 어디서나 2시간 이내 출동</p>
+                  <h3 className="text-slate-400 text-sm font-medium mb-1">대표번호</h3>
+                  <div className="text-3xl font-bold text-amber-400 tracking-wider">{siteContent.representativePhone}</div>
+                  <p className="text-slate-500 text-sm mt-2">상품 안내 및 회원가입 문의</p>
                 </div>
               </div>
               
               <div className="w-full h-px bg-slate-800"></div>
-              
+
+              <div className="flex items-start gap-4">
+                <PhoneCall className="w-6 h-6 text-amber-500 mt-1" />
+                <div>
+                  <h3 className="text-slate-400 text-sm font-medium mb-1">24시간 상담</h3>
+                  <div className="text-lg font-bold text-white">{siteContent.emergencyPhone}</div>
+                  <p className="text-slate-500 text-sm mt-2">임종 전 연락 주시면 즉시 안내합니다.</p>
+                </div>
+              </div>
+
               <div className="flex items-start gap-4">
                 <Clock className="w-6 h-6 text-amber-500 mt-1" />
                 <div>
@@ -74,12 +106,22 @@ export default function Inquiry() {
               </div>
               
               <div className="flex items-start gap-4">
-                <MapPin className="w-6 h-6 text-amber-500 mt-1" />
+                <Building2 className="w-6 h-6 text-amber-500 mt-1" />
                 <div>
-                  <h3 className="text-slate-400 text-sm font-medium mb-1">본사 주소</h3>
+                  <h3 className="text-slate-400 text-sm font-medium mb-1">서비스 정보</h3>
                   <div className="text-base text-white leading-relaxed">
-                    서울특별시 강남구<br/>
-                    테헤란로 123, 예은타워 4층
+                    상호 {siteContent.legalName}<br/>
+                    서비스명 {siteContent.serviceName}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <MessageSquareText className="w-6 h-6 text-amber-500 mt-1" />
+                <div>
+                  <h3 className="text-slate-400 text-sm font-medium mb-1">네이버 채널</h3>
+                  <div className="text-base text-white leading-relaxed">
+                    {siteContent.naverChannel}
                   </div>
                 </div>
               </div>
@@ -88,14 +130,14 @@ export default function Inquiry() {
             <div className="mt-16 bg-slate-800 p-6 rounded-xl">
               <h4 className="text-amber-400 font-bold mb-2">긴급 출동 안내</h4>
               <p className="text-sm text-slate-400 leading-relaxed">
-                임종 시 당황하지 마시고 즉시 1588-1234로 연락주세요. 병원 도착 전이라도 출동을 요청하실 수 있습니다.
+                임종 시 당황하지 마시고 즉시 {siteContent.emergencyPhone}로 연락주세요. 병원 도착 전이라도 출동을 요청하실 수 있습니다.
               </p>
             </div>
           </div>
           
           {/* Form */}
           <div className="lg:w-2/3 p-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b pb-4">온라인 상담 예약</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b pb-4">온라인 상담 신청</h2>
             
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -131,10 +173,10 @@ export default function Inquiry() {
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all bg-white"
                 >
-                  <option value="장례상담">장례 상담 및 절차 안내</option>
-                  <option value="사전가입">사전 회원 가입 문의</option>
-                  <option value="장지문의">수목장/추모공원 장지 문의</option>
-                  <option value="기타문의">기타 서비스 문의</option>
+                  <option value="장례접수">장례 접수 및 긴급 상담</option>
+                  <option value="회원가입신청">회원가입 신청 문의</option>
+                  <option value="상품문의">고급형 / VIP형 상품 문의</option>
+                  <option value="행정장지안내">행정 및 장지 안내</option>
                 </select>
               </div>
               
@@ -145,7 +187,7 @@ export default function Inquiry() {
                   value={formData.message}
                   onChange={handleChange}
                   rows={5}
-                  placeholder="상담을 원하시는 내용을 자세히 남겨주시면, 더 정확한 안내가 가능합니다."
+                  placeholder="고인 상황, 희망 상품, 장지 여부, 연락 가능 시간 등을 남겨주시면 더 정확하게 안내해드립니다."
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none"
                 ></textarea>
               </div>
@@ -157,9 +199,10 @@ export default function Inquiry() {
               
               <button 
                 type="submit" 
-                className="w-full py-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-lg flex items-center justify-center gap-2 transition-colors"
+                disabled={isSubmitting}
+                className="w-full py-4 bg-amber-600 hover:bg-amber-700 disabled:bg-amber-300 text-white font-bold rounded-xl text-lg flex items-center justify-center gap-2 transition-colors"
               >
-                상담 신청하기 <Send className="w-5 h-5" />
+                {isSubmitting ? "접수 중입니다..." : "상담 신청하기"} <Send className="w-5 h-5" />
               </button>
             </form>
           </div>
