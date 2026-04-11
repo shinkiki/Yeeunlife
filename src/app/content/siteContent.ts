@@ -22,6 +22,18 @@ export const siteContent = {
   brandName: "예은라이프",
   legalName: "예은장묘산업",
   serviceName: "예은 장례 토탈 서비스",
+  representativeName: "이원표",
+  businessRegistrationNumber: "239-03-01535",
+  openingDate: "2019-10-01",
+  businessAddress: "경기도 양주시 백석읍 양주산성로 838-71 서광상가 B3호",
+  businessAddressLines: [
+    "경기도 양주시 백석읍",
+    "양주산성로 838-71",
+    "서광상가 B3호",
+  ],
+  businessType: "서비스, 도소매업",
+  businessItems: "장의·장묘·장례서비스, 장례용품",
+  priceNote: "가격 기준: info 전단 이미지",
   heroTitle: "믿음과 신뢰의 기업",
   heroSubtitle: "합리적인 가격에 품격있는 후불 장례 서비스",
   heroDescription:
@@ -75,7 +87,7 @@ export const products: ProductPlan[] = [
   {
     id: "deluxe",
     name: "고급형",
-    price: "390만원",
+    price: "290만원",
     description: "가장 많이 찾는 기준형 구성으로 핵심 품목과 행정 지원을 균형 있게 담았습니다.",
     featured: true,
     sections: [
@@ -146,7 +158,7 @@ export const products: ProductPlan[] = [
   {
     id: "vip",
     name: "VIP형",
-    price: "480만원",
+    price: "380만원",
     description: "거리 지원과 상복 지원을 강화한 프리미엄 구성으로 보다 넓은 범위를 커버합니다.",
     sections: [
       {

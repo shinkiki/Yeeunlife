@@ -94,7 +94,10 @@ export default function Service() {
               <div key={product.id} className="rounded-2xl border border-slate-200 p-6">
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <h3 className="text-2xl font-bold text-slate-900">{product.name}</h3>
-                  <p className="text-2xl font-black text-amber-600">{product.price}</p>
+                  <div className="text-right">
+                    <p className="text-2xl font-black text-amber-600">{product.price}</p>
+                    <p className="text-xs text-slate-500">{siteContent.priceNote}</p>
+                  </div>
                 </div>
                 <p className="text-slate-600 mb-4">{product.description}</p>
                 <ul className="space-y-3">

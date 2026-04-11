@@ -96,9 +96,9 @@ export default function Home() {
       <section className="py-24 bg-slate-100">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">브로슈어 기준 상품 구성</h2>
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">안내 전단 기준 상품 구성</h2>
             <p className="text-slate-600 max-w-2xl mx-auto">
-              회원가입 신청서와 상세 브로슈어 기준으로 현재 안내 중인 상품은 아래 두 가지입니다.
+              info 폴더 전단 이미지 기준으로 현재 안내 중인 상품은 아래 두 가지입니다.
             </p>
           </div>
 
@@ -115,10 +115,13 @@ export default function Home() {
                 <div className="bg-slate-900 px-8 py-8 text-white">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-slate-400 mb-2">{product.featured ? "브로슈어 기준 대표 상품" : "프리미엄 상품"}</p>
+                      <p className="text-slate-400 mb-2">{product.featured ? "안내 전단 기준 대표 상품" : "프리미엄 상품"}</p>
                       <h3 className="text-3xl font-bold">{product.name}</h3>
                     </div>
-                    <div className="text-3xl font-black text-amber-400">{product.price}</div>
+                    <div className="text-right">
+                      <div className="text-3xl font-black text-amber-400">{product.price}</div>
+                      <p className="mt-1 text-xs text-slate-400">{siteContent.priceNote}</p>
+                    </div>
                   </div>
                   <p className="mt-4 text-slate-300">{product.description}</p>
                 </div>

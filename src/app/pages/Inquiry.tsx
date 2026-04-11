@@ -111,7 +111,21 @@ export default function Inquiry() {
                   <h3 className="text-slate-400 text-sm font-medium mb-1">서비스 정보</h3>
                   <div className="text-base text-white leading-relaxed">
                     상호 {siteContent.legalName}<br/>
+                    대표자 {siteContent.representativeName}<br/>
+                    사업자등록번호 {siteContent.businessRegistrationNumber}<br/>
                     서비스명 {siteContent.serviceName}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <Building2 className="w-6 h-6 text-amber-500 mt-1" />
+                <div>
+                  <h3 className="text-slate-400 text-sm font-medium mb-1">사업장 주소</h3>
+                  <div className="text-base text-white leading-relaxed">
+                    {siteContent.businessAddressLines.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
                   </div>
                 </div>
               </div>

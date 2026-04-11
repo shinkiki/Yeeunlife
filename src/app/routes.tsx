@@ -10,23 +10,30 @@ import Burial from "./pages/Burial";
 import Inquiry from "./pages/Inquiry";
 import Admin from "./pages/Admin";
 
-export const router = createBrowserRouter([
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+export const router = createBrowserRouter(
+  [
+    {
+      path: "/",
+      element: (
+        <DataProvider>
+          <Layout />
+        </DataProvider>
+      ),
+      children: [
+        { index: true, element: <Home /> },
+        { path: "company", element: <Company /> },
+        { path: "service", element: <Service /> },
+        { path: "products", element: <Products /> },
+        { path: "directors", element: <Directors /> },
+        { path: "burial", element: <Burial /> },
+        { path: "inquiry", element: <Inquiry /> },
+        { path: "admin", element: <Admin /> },
+      ],
+    },
+  ],
   {
-    path: "/",
-    element: (
-      <DataProvider>
-        <Layout />
-      </DataProvider>
-    ),
-    children: [
-      { index: true, element: <Home /> },
-      { path: "company", element: <Company /> },
-      { path: "service", element: <Service /> },
-      { path: "products", element: <Products /> },
-      { path: "directors", element: <Directors /> },
-      { path: "burial", element: <Burial /> },
-      { path: "inquiry", element: <Inquiry /> },
-      { path: "admin", element: <Admin /> },
-    ],
-  },
-]);
+    basename: baseUrl || undefined,
+  }
+);

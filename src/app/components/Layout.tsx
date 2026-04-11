@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from "react-router";
-import { Phone, HeartHandshake, Menu, X } from "lucide-react";
+import { Phone, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { siteContent } from "../content/siteContent";
 
@@ -39,7 +39,11 @@ export function Layout() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <Link to="/" className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-              <HeartHandshake className="w-8 h-8 text-amber-600" />
+              <img
+                src="/logo-vector.svg"
+                alt={`${siteContent.brandName} 로고`}
+                className="w-9 h-9 object-contain"
+              />
               <span>예은라이프</span>
             </Link>
 
@@ -111,7 +115,11 @@ export function Layout() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
-                <HeartHandshake className="w-6 h-6 text-amber-500" />
+                <img
+                  src="/logo-vector.svg"
+                  alt={`${siteContent.brandName} 로고`}
+                  className="w-7 h-7 object-contain"
+                />
                 <span>{siteContent.brandName}</span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400">
@@ -137,9 +145,11 @@ export function Layout() {
               <h3 className="text-white font-medium mb-4">회사정보</h3>
               <div className="text-sm text-slate-400 space-y-2">
                 <p>상호: {siteContent.legalName}</p>
+                <p>대표자: {siteContent.representativeName}</p>
+                <p>사업자등록번호: {siteContent.businessRegistrationNumber}</p>
                 <p>서비스명: {siteContent.serviceName}</p>
-                <p>브랜드: {siteContent.brandName}</p>
-                <p>24시간 상담: {siteContent.emergencyPhone}</p>
+                <p>업태/종목: {siteContent.businessType} / {siteContent.businessItems}</p>
+                <p>주소: {siteContent.businessAddress}</p>
               </div>
             </div>
           </div>

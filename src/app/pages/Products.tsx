@@ -17,7 +17,7 @@ export default function Products() {
           </motion.h1>
           <div className="w-16 h-1 bg-amber-500 mx-auto rounded-full mb-8"></div>
           <p className="text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            브로슈어와 회원가입 신청서 기준으로 현재 안내 중인 상품입니다. <br/>
+            info 폴더 안내 전단 기준으로 현재 안내 중인 상품입니다. <br/>
             추가 월 납입금 없는 <span className="text-amber-600 font-bold">후불제 장례 서비스</span>를 확인하세요.
           </p>
         </div>
@@ -46,15 +46,16 @@ export default function Products() {
             >
               {product.featured && (
                 <div className="absolute top-0 inset-x-0 bg-amber-500 text-white text-center py-2 font-bold text-sm tracking-wider">
-                  회원가입 신청서 기준 대표 상품
+                  안내 전단 기준 대표 상품
                 </div>
               )}
               
               <div className={`p-8 ${product.featured ? "pt-12" : ""} bg-slate-900 text-center border-b border-slate-100`}>
                 <h3 className="text-2xl font-bold text-white mb-2">{product.name}</h3>
                 <p className="text-slate-400 text-sm mb-6 h-10">{product.description}</p>
-                <div className="flex items-end justify-center gap-1">
+                <div className="flex flex-col items-center justify-center gap-1">
                   <span className="text-3xl font-black text-amber-400">{product.price}</span>
+                  <span className="text-xs text-slate-400">{siteContent.priceNote}</span>
                 </div>
               </div>
               

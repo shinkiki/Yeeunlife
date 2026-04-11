@@ -62,6 +62,14 @@ export default function Company() {
                 <p className="text-xl font-bold text-slate-900">{siteContent.emergencyPhone}</p>
               </div>
             </div>
+            <div className="mt-4 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+              <p className="text-sm text-slate-500 mb-2">사업장 주소</p>
+              <div className="text-base font-medium text-slate-900 leading-relaxed">
+                {siteContent.businessAddressLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            </div>
           </motion.div>
         </div>
 
@@ -152,8 +160,11 @@ export default function Company() {
               </div>
               <div className="pt-6 border-t border-slate-800 text-sm text-slate-400 leading-relaxed">
                 상호 {siteContent.legalName}<br />
+                대표자 {siteContent.representativeName}<br />
+                사업자등록번호 {siteContent.businessRegistrationNumber}<br />
                 서비스명 {siteContent.serviceName}<br />
-                브랜드 {siteContent.brandName}
+                업태/종목 {siteContent.businessType} / {siteContent.businessItems}<br />
+                주소 {siteContent.businessAddress}
               </div>
             </div>
           </div>
