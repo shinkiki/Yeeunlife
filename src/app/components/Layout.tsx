@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from "react-router";
 import { Phone, HeartHandshake, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { LogoSVG } from "./LogoSVG";
 
 export function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -36,7 +37,7 @@ export function Layout() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <Link to="/" className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-              <HeartHandshake className="w-8 h-8 text-amber-600" />
+              <LogoSVG className="w-10 h-10" />
               <span>예은라이프</span>
             </Link>
 
@@ -108,7 +109,7 @@ export function Layout() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
-                <HeartHandshake className="w-6 h-6 text-amber-500" />
+                <LogoSVG className="w-8 h-8" />
                 <span>예은라이프</span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400">

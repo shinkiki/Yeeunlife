@@ -3,7 +3,7 @@ import { useData } from "../context/DataContext";
 import { MapPin, Image as ImageIcon } from "lucide-react";
 
 export default function Burial() {
-  const { burialSites } = useData();
+  const { burialSites, isLoading } = useData();
 
   return (
     <div className="py-20 bg-slate-50 min-h-screen">
@@ -23,7 +23,11 @@ export default function Burial() {
           </p>
         </div>
 
-        {burialSites.length === 0 ? (
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
+          </div>
+        ) : burialSites.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-slate-100">
             <ImageIcon className="w-16 h-16 text-slate-300 mx-auto mb-4" />
             <p className="text-slate-500 text-lg">등록된 장지 정보가 없습니다.</p>

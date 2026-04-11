@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { projectId, publicAnonKey } from "../../../utils/supabase/info";
 
 export interface Director {
   id: string;
@@ -17,77 +18,140 @@ export interface BurialSite {
 
 interface DataContextType {
   directors: Director[];
-  addDirector: (director: Omit<Director, "id">) => void;
-  updateDirector: (id: string, director: Omit<Director, "id">) => void;
-  deleteDirector: (id: string) => void;
+  addDirector: (director: Omit<Director, "id">) => Promise<void>;
+  updateDirector: (id: string, director: Omit<Director, "id">) => Promise<void>;
+  deleteDirector: (id: string) => Promise<void>;
   
   burialSites: BurialSite[];
-  addBurialSite: (site: Omit<BurialSite, "id">) => void;
-  deleteBurialSite: (id: string) => void;
+  addBurialSite: (site: Omit<BurialSite, "id">) => Promise<void>;
+  deleteBurialSite: (id: string) => Promise<void>;
+  
+  isLoading: boolean;
 }
-
-const initialDirectors: Director[] = [
-  {
-    id: "1",
-    name: "김예은",
-    role: "수석 장례지도사",
-    imageUrl: "https://images.unsplash.com/photo-1665224752136-4dbe2dfc8195?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBhc2lhbiUyMHdvbWFuJTIwc3VpdCUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NTY1NzU4NHww&ixlib=rb-4.1.0&q=80&w=1080",
-    bio: "유가족의 슬픔을 함께 나누며, 마지막 가시는 길을 정성으로 모시겠습니다.",
-  },
-  {
-    id: "2",
-    name: "이민준",
-    role: "책임 장례지도사",
-    imageUrl: "https://images.unsplash.com/photo-1543132220-4bf3de6e10ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBhc2lhbiUyMG1hbiUyMHN1aXQlMjBwb3J0cmFpdHxlbnwxfHx8fDE3NzU2NTc1ODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-    bio: "투명하고 정직한 예식 진행으로 가족들의 부담을 덜어드립니다.",
-  }
-];
-
-const initialBurialSites: BurialSite[] = [
-  {
-    id: "1",
-    title: "하늘공원 수목장",
-    location: "경기도 양평군",
-    imageUrl: "https://images.unsplash.com/photo-1766229788929-048d6cd460b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZW1vcmlhbCUyMHBhcmslMjBncmFzcyUyMG1vbnVtZW50fGVufDF8fHx8MTc3NTY1NzU4NHww&ixlib=rb-4.1.0&q=80&w=1080",
-  },
-  {
-    id: "2",
-    title: "푸른솔 추모공원",
-    location: "경기도 용인시",
-    imageUrl: "https://images.unsplash.com/photo-1759538575060-1ed61d690d28?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMHplbiUyMGdhcmRlbiUyMHRyZWVzfGVufDF8fHx8MTc3NTY1NzU4NHww&ixlib=rb-4.1.0&q=80&w=1080",
-  }
-];
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
+const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-60b87be0`;
+
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [directors, setDirectors] = useState<Director[]>(initialDirectors);
-  const [burialSites, setBurialSites] = useState<BurialSite[]>(initialBurialSites);
+  const [directors, setDirectors] = useState<Director[]>([]);
+  const [burialSites, setBurialSites] = useState<BurialSite[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const addDirector = (director: Omit<Director, "id">) => {
-    setDirectors(prev => [...prev, { ...director, id: Date.now().toString() }]);
+  const fetchHeaders = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${publicAnonKey}`
   };
 
-  const updateDirector = (id: string, updated: Omit<Director, "id">) => {
-    setDirectors(prev => prev.map(d => d.id === id ? { ...updated, id } : d));
+  const loadData = async () => {
+    try {
+      setIsLoading(true);
+      const [directorsRes, burialSitesRes] = await Promise.all([
+        fetch(`${API_BASE}/directors`, { headers: fetchHeaders }),
+        fetch(`${API_BASE}/burial-sites`, { headers: fetchHeaders })
+      ]);
+      
+      if (directorsRes.ok) {
+        const data = await directorsRes.json();
+        setDirectors(Array.isArray(data) ? data : []);
+      }
+      
+      if (burialSitesRes.ok) {
+        const data = await burialSitesRes.json();
+        setBurialSites(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error("Error loading data:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const deleteDirector = (id: string) => {
-    setDirectors(prev => prev.filter(d => d.id !== id));
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const addDirector = async (director: Omit<Director, "id">) => {
+    try {
+      const res = await fetch(`${API_BASE}/directors`, {
+        method: "POST",
+        headers: fetchHeaders,
+        body: JSON.stringify(director)
+      });
+      if (res.ok) {
+        const newDirector = await res.json();
+        setDirectors(prev => [...prev, newDirector]);
+      }
+    } catch (error) {
+      console.error("Error adding director:", error);
+    }
   };
 
-  const addBurialSite = (site: Omit<BurialSite, "id">) => {
-    setBurialSites(prev => [...prev, { ...site, id: Date.now().toString() }]);
+  const updateDirector = async (id: string, updated: Omit<Director, "id">) => {
+    try {
+      const res = await fetch(`${API_BASE}/directors/${id}`, {
+        method: "PUT",
+        headers: fetchHeaders,
+        body: JSON.stringify(updated)
+      });
+      if (res.ok) {
+        const updatedDirector = await res.json();
+        setDirectors(prev => prev.map(d => d.id === id ? updatedDirector : d));
+      }
+    } catch (error) {
+      console.error("Error updating director:", error);
+    }
   };
 
-  const deleteBurialSite = (id: string) => {
-    setBurialSites(prev => prev.filter(s => s.id !== id));
+  const deleteDirector = async (id: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/directors/${id}`, {
+        method: "DELETE",
+        headers: fetchHeaders
+      });
+      if (res.ok) {
+        setDirectors(prev => prev.filter(d => d.id !== id));
+      }
+    } catch (error) {
+      console.error("Error deleting director:", error);
+    }
+  };
+
+  const addBurialSite = async (site: Omit<BurialSite, "id">) => {
+    try {
+      const res = await fetch(`${API_BASE}/burial-sites`, {
+        method: "POST",
+        headers: fetchHeaders,
+        body: JSON.stringify(site)
+      });
+      if (res.ok) {
+        const newSite = await res.json();
+        setBurialSites(prev => [...prev, newSite]);
+      }
+    } catch (error) {
+      console.error("Error adding burial site:", error);
+    }
+  };
+
+  const deleteBurialSite = async (id: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/burial-sites/${id}`, {
+        method: "DELETE",
+        headers: fetchHeaders
+      });
+      if (res.ok) {
+        setBurialSites(prev => prev.filter(s => s.id !== id));
+      }
+    } catch (error) {
+      console.error("Error deleting burial site:", error);
+    }
   };
 
   return (
     <DataContext.Provider value={{
       directors, addDirector, updateDirector, deleteDirector,
-      burialSites, addBurialSite, deleteBurialSite
+      burialSites, addBurialSite, deleteBurialSite,
+      isLoading
     }}>
       {children}
     </DataContext.Provider>

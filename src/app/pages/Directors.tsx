@@ -3,7 +3,7 @@ import { useData } from "../context/DataContext";
 import { UserCircle2 } from "lucide-react";
 
 export default function Directors() {
-  const { directors } = useData();
+  const { directors, isLoading } = useData();
 
   return (
     <div className="py-20 bg-slate-50 min-h-screen">
@@ -23,7 +23,11 @@ export default function Directors() {
           </p>
         </div>
 
-        {directors.length === 0 ? (
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600"></div>
+          </div>
+        ) : directors.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl shadow-sm border border-slate-100">
             <UserCircle2 className="w-16 h-16 text-slate-300 mx-auto mb-4" />
             <p className="text-slate-500 text-lg">등록된 장례지도사가 없습니다.</p>
