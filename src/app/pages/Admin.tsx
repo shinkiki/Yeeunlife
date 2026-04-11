@@ -4,23 +4,23 @@ import { motion } from "motion/react";
 import { Trash2, PlusCircle, Save, Image as ImageIcon, UserCircle } from "lucide-react";
 
 export default function Admin() {
-  const { directors, addDirector, deleteDirector, burialSites, addBurialSite, deleteBurialSite } = useData();
+  const { directors, addDirector, deleteDirector, burialSites, addBurialSite, deleteBurialSite, isLoading } = useData();
   const [activeTab, setActiveTab] = useState<"directors" | "burial">("directors");
 
   const [directorForm, setDirectorForm] = useState({ name: "", role: "", imageUrl: "", bio: "" });
   const [burialForm, setBurialForm] = useState({ title: "", location: "", imageUrl: "" });
 
-  const handleAddDirector = (e: React.FormEvent) => {
+  const handleAddDirector = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!directorForm.name || !directorForm.role) return;
-    addDirector(directorForm);
+    await addDirector(directorForm);
     setDirectorForm({ name: "", role: "", imageUrl: "", bio: "" });
   };
 
-  const handleAddBurial = (e: React.FormEvent) => {
+  const handleAddBurial = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!burialForm.title || !burialForm.location) return;
-    addBurialSite(burialForm);
+    await addBurialSite(burialForm);
     setBurialForm({ title: "", location: "", imageUrl: "" });
   };
 
@@ -57,7 +57,12 @@ export default function Admin() {
           </div>
 
           <div className="p-8">
-            {activeTab === "directors" && (
+            {isLoading && (
+              <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+              </div>
+            )}
+            {!isLoading && activeTab === "directors" && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <div className="flex flex-col md:flex-row gap-12">
                   {/* Form */}
@@ -116,7 +121,7 @@ export default function Admin() {
               </motion.div>
             )}
 
-            {activeTab === "burial" && (
+            {!isLoading && activeTab === "burial" && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <div className="flex flex-col md:flex-row gap-12">
                   {/* Form */}
@@ -174,12 +179,6 @@ export default function Admin() {
                 </div>
               </motion.div>
             )}
-          </div>
-          
-          <div className="bg-amber-50 p-4 text-center border-t border-amber-100">
-            <p className="text-sm text-amber-800 font-medium">
-              ※ 현재 관리자 기능은 브라우저 세션에만 임시 저장됩니다. 영구적인 데이터 저장을 원하시면 데이터베이스(Supabase 등) 연결이 필요합니다.
-            </p>
           </div>
         </div>
       </div>
