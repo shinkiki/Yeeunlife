@@ -6,6 +6,7 @@ import { siteContent } from "../content/siteContent";
 export function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const logoSrc = `${import.meta.env.BASE_URL}logo-vector.svg`;
 
   const navLinks = [
     { path: "/company", label: "회사소개" },
@@ -40,7 +41,7 @@ export function Layout() {
           <div className="flex justify-between items-center">
             <Link to="/" className="flex items-center gap-2 text-2xl font-bold text-slate-900">
               <img
-                src="/logo-vector.svg"
+                src={logoSrc}
                 alt={`${siteContent.brandName} 로고`}
                 className="w-9 h-9 object-contain"
               />
@@ -116,7 +117,7 @@ export function Layout() {
             <div>
               <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
                 <img
-                  src="/logo-vector.svg"
+                  src={logoSrc}
                   alt={`${siteContent.brandName} 로고`}
                   className="w-7 h-7 object-contain"
                 />
