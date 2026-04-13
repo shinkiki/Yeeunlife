@@ -78,7 +78,7 @@ Deno.serve(async (request) => {
     const { data, error } = await adminClient
       .from("inquiries")
       .insert([inquiry])
-      .select("id, name, phone, type, message, created_at")
+      .select("id, receipt_number, name, phone, type, message, created_at")
       .single();
 
     if (error) {
@@ -87,7 +87,7 @@ Deno.serve(async (request) => {
     }
 
     const notificationResult = await sendInquiryNotification({
-      id: data.id,
+      receiptNumber: data.receipt_number ?? data.id,
       name: data.name,
       phone: data.phone,
       type: data.type,

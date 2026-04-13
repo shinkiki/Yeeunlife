@@ -9,6 +9,7 @@ export type InquiryStatus = "received" | "contacted" | "in_progress" | "complete
 
 export interface InquiryRecord extends InquiryPayload {
   id: string;
+  receipt_number?: string | null;
   created_at: string;
   status?: InquiryStatus;
   consultation_result?: string | null;

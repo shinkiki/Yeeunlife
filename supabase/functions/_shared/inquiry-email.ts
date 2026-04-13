@@ -2,7 +2,7 @@ import type { InquiryPayload } from "../../../src/app/types/inquiry.ts";
 import { createAdminClient } from "./supabase.ts";
 
 interface InquiryNotificationInput extends InquiryPayload {
-  id: string;
+  receiptNumber: string;
   createdAt: string;
 }
 
@@ -104,7 +104,7 @@ export async function sendInquiryNotification(input: InquiryNotificationInput) {
         <tbody>
           <tr>
             <th style="text-align: left; padding: 12px 16px; width: 140px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">접수 번호</th>
-            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.id)}</td>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.receiptNumber)}</td>
           </tr>
           <tr>
             <th style="text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">접수 시각</th>
@@ -133,7 +133,7 @@ export async function sendInquiryNotification(input: InquiryNotificationInput) {
 
   const text = [
     "새 문의가 접수되었습니다.",
-    `접수 번호: ${input.id}`,
+    `접수 번호: ${input.receiptNumber}`,
     `접수 시각: ${createdAt}`,
     `문의 유형: ${input.type}`,
     `성함: ${input.name}`,

@@ -22,12 +22,12 @@ export default function Company() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="w-full md:w-1/2 aspect-square md:aspect-auto md:h-96 rounded-2xl bg-slate-100 overflow-hidden shadow-xl"
+            className="w-full md:w-1/2 aspect-[4/5] md:aspect-auto md:h-[32rem] rounded-2xl bg-slate-100 overflow-hidden shadow-xl"
           >
             <img 
-              src="https://images.unsplash.com/photo-1665224752136-4dbe2dfc8195?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBhc2lhbiUyMHdvbWFuJTIwc3VpdCUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NTY1NzU4NHww&ixlib=rb-4.1.0&q=80&w=1080" 
-              alt="CEO Portrait" 
-              className="w-full h-full object-cover grayscale opacity-90 hover:grayscale-0 transition-all duration-500"
+              src="https://images.pexels.com/photos/31268616/pexels-photo-31268616.jpeg?cs=srgb&dl=pexels-duy-s-house-of-photo-2150454349-31268616.jpg&fm=jpg" 
+              alt="대표자 이미지" 
+              className="w-full h-full object-cover object-[center_35%] grayscale opacity-90 hover:grayscale-0 transition-all duration-500"
             />
           </motion.div>
           

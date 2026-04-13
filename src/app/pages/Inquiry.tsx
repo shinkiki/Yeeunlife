@@ -64,11 +64,11 @@ export default function Inquiry() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    
+
     if (name === "phone") {
       const numbers = value.replace(/[^\d]/g, "");
       let formattedPhone = numbers;
-      
+
       if (numbers.startsWith("02")) {
         if (numbers.length > 2 && numbers.length <= 5) {
           formattedPhone = `${numbers.slice(0, 2)}-${numbers.slice(2)}`;
@@ -84,7 +84,7 @@ export default function Inquiry() {
           formattedPhone = `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7, 11)}`;
         }
       }
-      
+
       setFormData(prev => ({ ...prev, [name]: formattedPhone }));
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
@@ -112,9 +112,9 @@ export default function Inquiry() {
       type: formData.type.trim(),
       message: formData.message.trim(),
     };
-    
+
     setIsSubmitting(true);
-    
+
     try {
       const result = await invokeSupabaseFunction<InquirySubmitResponse>("inquiry-submit", {
         useAuth: false,
@@ -126,7 +126,13 @@ export default function Inquiry() {
         },
       });
 
-      toast.success("상담 신청이 완료되었습니다. 곧 연락드리겠습니다.");
+      const receiptNumber = result.inquiry.receipt_number?.trim();
+
+      toast.success(
+        receiptNumber
+          ? `상담 신청이 완료되었습니다. 접수번호: ${receiptNumber}`
+          : "상담 신청이 완료되었습니다. 곧 연락드리겠습니다.",
+      );
       if (result.warning) {
         toast(result.warning);
       }
@@ -144,7 +150,7 @@ export default function Inquiry() {
       <Toaster position="top-center" richColors />
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="text-center mb-16">
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-4xl font-bold text-slate-900 mb-6"
@@ -162,7 +168,7 @@ export default function Inquiry() {
           {/* Contact Info */}
           <div className="lg:w-1/3 bg-slate-900 text-white p-12">
             <h2 className="text-3xl font-bold mb-8">고객센터</h2>
-            
+
             <div className="space-y-8">
               <div className="flex items-start gap-4">
                 <PhoneCall className="w-8 h-8 text-amber-500 mt-1" />
@@ -172,7 +178,7 @@ export default function Inquiry() {
                   <p className="text-slate-500 text-sm mt-2">상품 안내 및 회원가입 문의</p>
                 </div>
               </div>
-              
+
               <div className="w-full h-px bg-slate-800"></div>
 
               <div className="flex items-start gap-4">
@@ -191,15 +197,15 @@ export default function Inquiry() {
                   <div className="text-lg font-bold text-white">365일 연중무휴 24시간</div>
                 </div>
               </div>
-              
+
               <div className="flex items-start gap-4">
                 <Building2 className="w-6 h-6 text-amber-500 mt-1" />
                 <div>
                   <h3 className="text-slate-400 text-sm font-medium mb-1">서비스 정보</h3>
                   <div className="text-base text-white leading-relaxed">
-                    상호 {siteContent.legalName}<br/>
-                    대표자 {siteContent.representativeName}<br/>
-                    사업자등록번호 {siteContent.businessRegistrationNumber}<br/>
+                    상호 {siteContent.legalName}<br />
+                    대표자 {siteContent.representativeName}<br />
+                    사업자등록번호 {siteContent.businessRegistrationNumber}<br />
                     서비스명 {siteContent.serviceName}
                   </div>
                 </div>
@@ -227,7 +233,7 @@ export default function Inquiry() {
                 </div>
               </div>
             </div>
-            
+
             <div className="mt-16 bg-slate-800 p-6 rounded-xl">
               <h4 className="text-amber-400 font-bold mb-2">긴급 출동 안내</h4>
               <p className="text-sm text-slate-400 leading-relaxed">
@@ -235,11 +241,11 @@ export default function Inquiry() {
               </p>
             </div>
           </div>
-          
+
           {/* Form */}
           <div className="lg:w-2/3 p-12">
             <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b pb-4">온라인 상담 신청</h2>
-            
+
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="website">웹사이트</label>
@@ -257,8 +263,8 @@ export default function Inquiry() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">성함 <span className="text-amber-600">*</span></label>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
@@ -271,8 +277,8 @@ export default function Inquiry() {
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">연락처 <span className="text-amber-600">*</span></label>
-                  <input 
-                    type="tel" 
+                  <input
+                    type="tel"
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
@@ -284,10 +290,10 @@ export default function Inquiry() {
                   />
                 </div>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-bold text-slate-700 mb-2">문의 유형</label>
-                <select 
+                <select
                   name="type"
                   value={formData.type}
                   onChange={handleChange}
@@ -300,10 +306,10 @@ export default function Inquiry() {
                   <option value="행정장지안내">행정 및 장지 안내</option>
                 </select>
               </div>
-              
+
               <div>
                 <label className="block text-sm font-bold text-slate-700 mb-2">문의 내용 <span className="text-amber-600">*</span></label>
-                <textarea 
+                <textarea
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
@@ -314,14 +320,14 @@ export default function Inquiry() {
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none"
                 ></textarea>
               </div>
-              
+
               <div className="flex items-center gap-2 mb-8">
                 <input type="checkbox" id="privacy" className="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500" required />
                 <label htmlFor="privacy" className="text-sm text-slate-600 cursor-pointer">개인정보 수집 및 이용에 동의합니다.</label>
               </div>
-              
-              <button 
-                type="submit" 
+
+              <button
+                type="submit"
                 disabled={isSubmitting}
                 className="w-full py-4 bg-amber-600 hover:bg-amber-700 disabled:bg-amber-300 text-white font-bold rounded-xl text-lg flex items-center justify-center gap-2 transition-colors"
               >

@@ -72,6 +72,10 @@ function isUnhandledInquiryStatus(status: InquiryStatus) {
   return status !== "completed" && status !== "closed";
 }
 
+function getInquiryReceiptNumber(inquiry: Pick<InquiryRecord, "id" | "receipt_number">) {
+  return inquiry.receipt_number?.trim() || inquiry.id;
+}
+
 type InquiryProgressFilter = "all" | "actual" | "pending";
 
 function parseInquiryStatusFilter(value: string | null): InquiryStatus | "all" {
@@ -132,6 +136,8 @@ export default function Admin() {
       const resultSearchTerm = inquiryResultSearchTerm.trim().toLowerCase();
       const searchPhoneDigits = inquirySearchTerm.replace(/\D/g, "");
       const inquiryPhoneDigits = inquiry.phone.replace(/\D/g, "");
+      const inquiryReceiptNumber = getInquiryReceiptNumber(inquiry).toLowerCase();
+      const inquiryReceiptDigits = inquiryReceiptNumber.replace(/\D/g, "");
       const consultationResult = (inquiry.consultation_result ?? "").toLowerCase();
 
       if (inquiryTypeFilter !== "all" && inquiry.type !== inquiryTypeFilter) {
@@ -157,8 +163,10 @@ export default function Admin() {
       if (searchTerm) {
         const matchesName = inquiry.name.toLowerCase().includes(searchTerm);
         const matchesPhone = inquiry.phone.toLowerCase().includes(searchTerm) || (searchPhoneDigits ? inquiryPhoneDigits.includes(searchPhoneDigits) : false);
+        const matchesReceiptNumber = inquiryReceiptNumber.includes(searchTerm)
+          || (searchPhoneDigits ? inquiryReceiptDigits.includes(searchPhoneDigits) : false);
 
-        if (!matchesName && !matchesPhone) {
+        if (!matchesName && !matchesPhone && !matchesReceiptNumber) {
           return false;
         }
       }
@@ -349,7 +357,7 @@ export default function Admin() {
 
       const { data, error } = await supabase
         .from("inquiries")
-        .select("id, name, phone, type, message, created_at, status, consultation_result, updated_at")
+        .select("id, receipt_number, name, phone, type, message, created_at, status, consultation_result, updated_at")
         .order("created_at", { ascending: false })
         .limit(200);
 
@@ -522,7 +530,7 @@ export default function Admin() {
           consultation_result: normalizedResult || null,
         })
         .eq("id", inquiryId)
-        .select("id, name, phone, type, message, created_at, status, consultation_result, updated_at")
+        .select("id, receipt_number, name, phone, type, message, created_at, status, consultation_result, updated_at")
         .single();
 
       if (error) {
@@ -713,7 +721,9 @@ export default function Admin() {
                           <span className="text-sm font-medium">최신 문의</span>
                         </div>
                         <div className="text-lg font-bold text-slate-900">{latestInquiry?.name ?? "없음"}</div>
-                        <p className="text-sm text-slate-500 mt-1">{latestInquiry ? latestInquiry.type : "아직 접수된 문의가 없습니다."}</p>
+                        <p className="text-sm text-slate-500 mt-1">
+                          {latestInquiry ? `${latestInquiry.type} · ${getInquiryReceiptNumber(latestInquiry)}` : "아직 접수된 문의가 없습니다."}
+                        </p>
                       </div>
                       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4">
                         <div>
@@ -792,12 +802,12 @@ export default function Admin() {
 
                             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-4">
                               <div className="2xl:col-span-2">
-                                <label className="mb-2 block text-sm font-semibold text-slate-700">이름/연락처 검색</label>
+                                <label className="mb-2 block text-sm font-semibold text-slate-700">이름/연락처/접수번호 검색</label>
                                 <input
                                   type="text"
                                   value={inquirySearchTerm}
                                   onChange={(event) => setInquirySearchTerm(event.target.value)}
-                                  placeholder="이름 또는 연락처"
+                                  placeholder="이름, 연락처 또는 접수번호"
                                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                                 />
                               </div>
@@ -895,6 +905,9 @@ export default function Admin() {
                                   </span>
                                   <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${isActualProgress ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                                     {isActualProgress ? "실제 진행 건" : "상담 단계 / 미진행"}
+                                  </span>
+                                  <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                                    접수번호 {getInquiryReceiptNumber(inquiry)}
                                   </span>
                                   <span className="text-sm text-slate-400">{formatDateTime(inquiry.created_at)}</span>
                                 </div>
