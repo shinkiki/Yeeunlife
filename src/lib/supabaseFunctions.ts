@@ -1,8 +1,10 @@
 import { supabase } from "./supabase";
 
 interface InvokeSupabaseFunctionOptions {
-  body?: unknown;
+  body?: string | Blob | ArrayBuffer | FormData | Record<string, unknown> | undefined;
   accessToken?: string;
+  retryOnAuthError?: boolean;
+  useAuth?: boolean;
 }
 
 type ErrorContext = {
@@ -11,6 +13,7 @@ type ErrorContext = {
   text?: () => Promise<string>;
   error?: string;
   message?: string;
+  status?: number;
 };
 
 type ErrorWithContext = Error & {
@@ -43,6 +46,40 @@ function getMessageFromText(value: string) {
   } catch {
     return value;
   }
+}
+
+function getStatusFromContext(context: ErrorContext | string | null | undefined) {
+  if (!context || typeof context === "string") {
+    return null;
+  }
+
+  return typeof context.status === "number" ? context.status : null;
+}
+
+async function getCurrentAccessToken() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.warn("Failed to read current Supabase session:", error.message);
+    return null;
+  }
+
+  return data.session?.access_token ?? null;
+}
+
+async function invokeWithAccessToken<T>(
+  functionName: string,
+  body: InvokeSupabaseFunctionOptions["body"],
+  accessToken?: string | null,
+) {
+  const headers = accessToken
+    ? { Authorization: `Bearer ${accessToken}` }
+    : undefined;
+
+  return supabase.functions.invoke<T>(functionName, {
+    body,
+    headers,
+  });
 }
 
 async function getMessageFromContext(context: ErrorContext | string | null | undefined) {
@@ -98,7 +135,12 @@ async function getFunctionErrorMessage(error: unknown, fallback: string) {
     return error.message;
   }
 
-  if (typeof error === "object" && error !== null && "message" in error && typeof (error as { message: unknown }).message === "string") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof (error as { message: unknown }).message === "string"
+  ) {
     return (error as { message: string }).message;
   }
 
@@ -109,14 +151,34 @@ export async function invokeSupabaseFunction<T>(
   functionName: string,
   options: InvokeSupabaseFunctionOptions = {},
 ): Promise<T> {
-  const headers = options.accessToken
-    ? { Authorization: `Bearer ${options.accessToken}` }
-    : undefined;
+  const useAuth = options.useAuth ?? true;
 
-  const { data, error } = await supabase.functions.invoke(functionName, {
-    body: options.body,
-    headers,
-  });
+  let accessToken = useAuth
+    ? options.accessToken ?? await getCurrentAccessToken()
+    : null;
+
+  let { data, error } = await invokeWithAccessToken<T>(functionName, options.body, accessToken);
+
+  const shouldRetryAuthError = options.retryOnAuthError ?? true;
+  const isUnauthorized = getStatusFromContext((error as ErrorWithContext | undefined)?.context) === 401;
+
+  if (error && useAuth && shouldRetryAuthError && isUnauthorized) {
+    const currentToken = await getCurrentAccessToken();
+
+    if (currentToken && currentToken !== accessToken) {
+      accessToken = currentToken;
+      ({ data, error } = await invokeWithAccessToken<T>(functionName, options.body, accessToken));
+    }
+
+    if (error) {
+      const { data: refreshedData, error: refreshError } = await supabase.auth.refreshSession();
+
+      if (!refreshError && refreshedData.session?.access_token && refreshedData.session.access_token !== accessToken) {
+        accessToken = refreshedData.session.access_token;
+        ({ data, error } = await invokeWithAccessToken<T>(functionName, options.body, accessToken));
+      }
+    }
+  }
 
   if (error) {
     throw new Error(await getFunctionErrorMessage(error, `${functionName} 호출 중 오류가 발생했습니다.`));

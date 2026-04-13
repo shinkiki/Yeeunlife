@@ -17,13 +17,22 @@ Run `npm run dev` to start the development server.
 1. Supabase Dashboard → `Authentication` → `Users`
 2. 관리자 이메일/비밀번호 계정을 생성합니다.
 3. 생성된 사용자의 `UUID`를 확인합니다.
+4. SQL Editor 또는 테이블 편집기에서 `public.profiles.role` 값을 `admin` 으로 설정합니다.
+
+예시 SQL:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = '11111111-2222-3333-4444-555555555555';
+```
 
 ### 2. 시크릿 설정
 
-아래 값을 Supabase 프로젝트 시크릿에 설정합니다.
+아래 값은 문의 메일/기존 레거시 관리자 판정 호환용으로 사용됩니다.
 
-- `ADMIN_USER_IDS` 또는 `ADMIN_USER_EMAILS`
-- `ADMIN_NOTIFICATION_EMAILS`
+- `ADMIN_USER_IDS` 또는 `ADMIN_USER_EMAILS` (선택 사항, 기존 방식 호환용)
+- `ADMIN_NOTIFICATION_EMAILS` (선택 사항, `profiles.role='admin'` 이메일 조회 실패 시 fallback)
 - `ADMIN_FROM_EMAIL`
 - `RESEND_API_KEY`
 - `SUPABASE_FUNCTIONS_ADMIN_TOKEN` (기존 `make-server-60b87be0` 보호용)
@@ -36,6 +45,12 @@ Run `npm run dev` to start the development server.
 - `ADMIN_FROM_EMAIL=예은라이프 <onboarding@resend.dev>`
 - `SUPABASE_FUNCTIONS_ADMIN_TOKEN=충분히-긴-랜덤-토큰`
 - `PUBLIC_SITE_ORIGIN=https://shinkiki.github.io`
+
+### 2-1. 문의 메일 수신 대상
+
+- 문의 메일은 기본적으로 `public.profiles.role = 'admin'` 인 모든 사용자 이메일로 발송됩니다.
+- `profiles.email` 값은 `auth.users.email` 과 동기화됩니다.
+- 관리자 role 이메일을 조회할 수 없거나 비어 있을 때만 `ADMIN_NOTIFICATION_EMAILS` 를 fallback 으로 사용합니다.
 
 ### 3. Edge Function 배포
 

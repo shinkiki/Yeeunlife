@@ -18,8 +18,7 @@ import {
 } from "lucide-react";
 import { toast, Toaster } from "sonner";
 import { supabase } from "../../lib/supabase";
-import { invokeSupabaseFunction } from "../../lib/supabaseFunctions";
-import type { AdminInquiriesResponse, InquiryRecord } from "../types/inquiry";
+import type { InquiryRecord } from "../types/inquiry";
 
 export default function Admin() {
   const { directors, addDirector, deleteDirector, burialSites, addBurialSite, deleteBurialSite } = useData();
@@ -37,6 +36,7 @@ export default function Admin() {
   const [burialForm, setBurialForm] = useState({ title: "", location: "", imageUrl: "" });
 
   const latestInquiry = useMemo(() => inquiries[0] ?? null, [inquiries]);
+  const sessionUserId = session?.user.id ?? null;
 
   useEffect(() => {
     let isMounted = true;
@@ -86,7 +86,7 @@ export default function Admin() {
     }
 
     void fetchInquiries(session);
-  }, [session]);
+  }, [sessionUserId]);
 
   const formatDateTime = (value: string) => {
     return new Intl.DateTimeFormat("ko-KR", {
@@ -105,15 +105,49 @@ export default function Admin() {
     setInquiryError("");
 
     try {
-      const response = await invokeSupabaseFunction<AdminInquiriesResponse>("admin-inquiries", {
-        body: { limit: 200 },
-        accessToken: targetSession.access_token,
-      });
+      const { data, error } = await supabase
+        .from("inquiries")
+        .select("id, name, phone, type, message, created_at")
+        .order("created_at", { ascending: false })
+        .limit(200);
 
-      setInquiries(response.inquiries);
-      setCurrentAdmin(response.currentAdmin ?? null);
+      if (error) {
+        throw error;
+      }
+
+      setInquiries(data ?? []);
+      setCurrentAdmin({
+        id: targetSession.user.id,
+        email: targetSession.user.email ?? null,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : "문의 목록을 불러오지 못했습니다.";
+
+      const isUnauthorized = /관리자 로그인이 필요합니다|unauthorized|invalid jwt|jwt|not authenticated/i.test(message);
+      if (isUnauthorized) {
+        setInquiryError("세션이 만료되었거나 관리자 인증이 유효하지 않습니다. 다시 로그인해주세요.");
+        setInquiries([]);
+        setCurrentAdmin(null);
+        setSession(null);
+
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) {
+          console.warn("Failed to clear invalid admin session:", signOutError.message);
+        }
+
+        toast.error("관리자 세션이 유효하지 않아 로그아웃되었습니다. 다시 로그인해주세요.");
+        return;
+      }
+
+      const isForbidden = /permission denied|row-level security|forbidden|권한/i.test(message);
+      if (isForbidden) {
+        setInquiryError("이 계정은 관리자 권한이 없습니다. public.profiles.role 값을 admin 으로 설정해주세요.");
+        setInquiries([]);
+        setCurrentAdmin(null);
+        toast.error("관리자 권한이 없어 문의 목록을 볼 수 없습니다.");
+        return;
+      }
+
       setInquiryError(message);
       toast.error(message);
     } finally {
@@ -244,11 +278,6 @@ export default function Admin() {
                       {isAuthenticating ? "로그인 중..." : "관리자 로그인"}
                     </button>
                   </form>
-
-                  <div className="mt-6 p-4 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 leading-relaxed">
-                    <p className="font-semibold text-slate-900 mb-1">설정 메모</p>
-                    <p>Supabase Auth에 관리자 계정이 있어야 하고, Edge Function 시크릿에 <code>ADMIN_USER_IDS</code> 또는 <code>ADMIN_USER_EMAILS</code>가 등록되어 있어야 합니다.</p>
-                  </div>
                 </div>
               </motion.div>
             )}

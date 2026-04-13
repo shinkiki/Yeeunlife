@@ -117,6 +117,7 @@ export default function Inquiry() {
     
     try {
       const result = await invokeSupabaseFunction<InquirySubmitResponse>("inquiry-submit", {
+        useAuth: false,
         body: {
           name: sanitizedInquiry.name,
           phone: sanitizedInquiry.phone,
@@ -279,7 +280,6 @@ export default function Inquiry() {
                     maxLength={20}
                     autoComplete="tel"
                     inputMode="tel"
-                    pattern="[0-9+()\-\s]{9,20}"
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
                   />
                 </div>

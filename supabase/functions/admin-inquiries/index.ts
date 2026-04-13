@@ -20,10 +20,9 @@ Deno.serve(async (request) => {
       return json({ error: "관리자 로그인이 필요합니다." }, 401, request);
     }
 
-    const adminCheck = isAllowedAdmin(user);
+    const adminCheck = await isAllowedAdmin(user);
     if (!adminCheck.allowed) {
-      const status = adminCheck.reason?.includes("설정") ? 500 : 403;
-      return json({ error: adminCheck.reason }, status, request);
+      return json({ error: adminCheck.reason }, adminCheck.status, request);
     }
 
     const body = await request.json().catch(() => ({}));

@@ -1,4 +1,5 @@
 import type { InquiryPayload } from "../../../src/app/types/inquiry.ts";
+import { createAdminClient } from "./supabase.ts";
 
 interface InquiryNotificationInput extends InquiryPayload {
   id: string;
@@ -10,6 +11,48 @@ function splitEmails(value: string | undefined) {
     .split(",")
     .map((email) => email.trim())
     .filter(Boolean);
+}
+
+function dedupeEmails(emails: string[]) {
+  const uniqueEmails = new Map<string, string>();
+
+  for (const email of emails) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      continue;
+    }
+
+    uniqueEmails.set(trimmedEmail.toLowerCase(), trimmedEmail);
+  }
+
+  return [...uniqueEmails.values()];
+}
+
+async function getAdminRoleEmails() {
+  const adminClient = createAdminClient();
+  const { data, error } = await adminClient
+    .from("profiles")
+    .select("email")
+    .eq("role", "admin")
+    .not("email", "is", null)
+    .limit(500);
+
+  if (error) {
+    console.error("Failed to load admin role emails:", error.message);
+    return {
+      emails: [],
+      lookupFailed: true,
+    };
+  }
+
+  return {
+    emails: dedupeEmails(
+      (data ?? [])
+        .map((row) => (typeof row.email === "string" ? row.email : ""))
+        .filter(Boolean),
+    ),
+    lookupFailed: false,
+  };
 }
 
 function escapeHtml(value: string) {
@@ -33,14 +76,22 @@ function formatKoreanDate(dateString: string) {
 export async function sendInquiryNotification(input: InquiryNotificationInput) {
   const resendApiKey = Deno.env.get("RESEND_API_KEY")?.trim();
   const fromEmail = Deno.env.get("ADMIN_FROM_EMAIL")?.trim();
-  const recipients = splitEmails(Deno.env.get("ADMIN_NOTIFICATION_EMAILS"));
+  const fallbackRecipients = dedupeEmails(splitEmails(Deno.env.get("ADMIN_NOTIFICATION_EMAILS")));
+  const adminRoleRecipientsResult = await getAdminRoleEmails();
+  const recipients = adminRoleRecipientsResult.emails.length > 0
+    ? adminRoleRecipientsResult.emails
+    : fallbackRecipients;
 
   if (!resendApiKey || !fromEmail || recipients.length === 0) {
     return {
       sent: false,
       skipped: true,
-      reason: "메일 발송 환경변수가 아직 설정되지 않았습니다.",
+      reason: "메일 발송 환경변수 또는 관리자 이메일 설정이 아직 준비되지 않았습니다.",
     };
+  }
+
+  if (adminRoleRecipientsResult.lookupFailed && fallbackRecipients.length > 0) {
+    console.warn("Falling back to ADMIN_NOTIFICATION_EMAILS because admin role emails could not be loaded.");
   }
 
   const createdAt = formatKoreanDate(input.createdAt);
