@@ -5,9 +5,14 @@ export interface InquiryPayload {
   message: string;
 }
 
+export type InquiryStatus = "received" | "contacted" | "in_progress" | "completed" | "closed";
+
 export interface InquiryRecord extends InquiryPayload {
   id: string;
   created_at: string;
+  status?: InquiryStatus;
+  consultation_result?: string | null;
+  updated_at?: string;
 }
 
 export interface InquirySubmitResponse {

@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
-import { CheckCircle2, PhoneCall, Users, ClipboardList } from "lucide-react";
+import { CheckCircle2, PhoneCall, Users, ClipboardList, UserCircle2 } from "lucide-react";
 import { products, siteContent } from "../content/siteContent";
+import { useData } from "../context/DataContext";
 
 export default function Directors() {
+  const { directors } = useData();
   const supportPoints = [
     "전문 장례지도사 2명 지원",
     "장례절차 진행 및 접견 요령 안내",
@@ -102,6 +104,58 @@ export default function Directors() {
             </div>
           </div>
         </div>
+
+        <section className="mt-12">
+          <div className="mb-8">
+            <div>
+              <p className="text-sm font-bold tracking-[0.18em] text-amber-600 uppercase">Director Profiles</p>
+              <h2 className="text-3xl font-bold text-slate-900 mt-2">장례지도사 프로필</h2>
+            </div>
+          </div>
+
+          {directors.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-3xl shadow-sm border border-slate-100">
+              <UserCircle2 className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500 text-lg">표시할 장례지도사 프로필이 없습니다.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {directors.map((director, idx) => (
+                <motion.article
+                  key={director.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.08 }}
+                  className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr]">
+                    <div className="aspect-[4/5] bg-slate-100">
+                      {director.imageUrl ? (
+                        <img
+                          src={director.imageUrl}
+                          alt={`${director.name} 지도사`}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-300">
+                          <UserCircle2 className="w-24 h-24" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-8 md:p-10 flex flex-col justify-center">
+                      <div className="inline-flex w-fit rounded-full bg-amber-50 px-4 py-2 text-xs font-bold text-amber-700">
+                        {director.role}
+                      </div>
+                      <h3 className="text-3xl font-bold text-slate-900 mt-5">{director.name} 지도사</h3>
+                      <p className="text-slate-600 leading-8 mt-5">{director.bio}</p>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

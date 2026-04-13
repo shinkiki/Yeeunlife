@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
-import { Landmark, MapPin, FileText, Trees, Flower2 } from "lucide-react";
+import { Landmark, MapPin, FileText, Trees, Flower2, Image as ImageIcon } from "lucide-react";
 import { sharedAdditionalServices, siteContent } from "../content/siteContent";
+import { useData } from "../context/DataContext";
 
 export default function Burial() {
+  const { burialSites } = useData();
   const guidanceCategories = [
     {
       title: "장지 알선 안내",
@@ -104,6 +106,56 @@ export default function Burial() {
             </div>
           </div>
         </div>
+
+        <section className="mt-12">
+          <div className="mb-8">
+            <div>
+              <p className="text-sm font-bold tracking-[0.18em] text-amber-600 uppercase">Burial Gallery</p>
+              <h2 className="text-3xl font-bold text-slate-900 mt-2">장지 이미지 안내</h2>
+            </div>
+          </div>
+
+          {burialSites.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-3xl shadow-sm border border-slate-100">
+              <ImageIcon className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500 text-lg">표시할 장지 이미지가 없습니다.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {burialSites.map((site, idx) => (
+                <motion.article
+                  key={site.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.08 }}
+                  className="group overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm"
+                >
+                  <div className="aspect-[16/10] relative bg-slate-100">
+                    {site.imageUrl ? (
+                      <img
+                        src={site.imageUrl}
+                        alt={site.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-300">
+                        <ImageIcon className="w-20 h-20" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
+                    <div className="absolute left-0 right-0 bottom-0 p-6">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                        <MapPin className="w-4 h-4" />
+                        {site.location}
+                      </div>
+                      <h3 className="text-2xl font-bold text-white mt-3">{site.title}</h3>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
