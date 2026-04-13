@@ -1,0 +1,123 @@
+import type { InquiryPayload } from "../../../src/app/types/inquiry.ts";
+
+interface InquiryNotificationInput extends InquiryPayload {
+  id: string;
+  createdAt: string;
+}
+
+function splitEmails(value: string | undefined) {
+  return (value ?? "")
+    .split(",")
+    .map((email) => email.trim())
+    .filter(Boolean);
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+    .replaceAll("\n", "<br />");
+}
+
+function formatKoreanDate(dateString: string) {
+  return new Intl.DateTimeFormat("ko-KR", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "Asia/Seoul",
+  }).format(new Date(dateString));
+}
+
+export async function sendInquiryNotification(input: InquiryNotificationInput) {
+  const resendApiKey = Deno.env.get("RESEND_API_KEY")?.trim();
+  const fromEmail = Deno.env.get("ADMIN_FROM_EMAIL")?.trim();
+  const recipients = splitEmails(Deno.env.get("ADMIN_NOTIFICATION_EMAILS"));
+
+  if (!resendApiKey || !fromEmail || recipients.length === 0) {
+    return {
+      sent: false,
+      skipped: true,
+      reason: "메일 발송 환경변수가 아직 설정되지 않았습니다.",
+    };
+  }
+
+  const createdAt = formatKoreanDate(input.createdAt);
+  const subject = `[예은라이프] 새 문의 접수 - ${input.type}`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a; max-width: 680px; margin: 0 auto;">
+      <h1 style="font-size: 24px; margin-bottom: 12px;">새 문의가 접수되었습니다.</h1>
+      <p style="margin-bottom: 24px; color: #475569;">예은라이프 문의 폼에서 새로운 상담 요청이 들어왔습니다.</p>
+      <table style="width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <tbody>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; width: 140px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">접수 번호</th>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.id)}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">접수 시각</th>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(createdAt)}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">문의 유형</th>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.type)}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">성함</th>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.name)}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">연락처</th>
+            <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(input.phone)}</td>
+          </tr>
+          <tr>
+            <th style="text-align: left; padding: 12px 16px; background: #f8fafc; vertical-align: top;">문의 내용</th>
+            <td style="padding: 12px 16px;">${escapeHtml(input.message)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const text = [
+    "새 문의가 접수되었습니다.",
+    `접수 번호: ${input.id}`,
+    `접수 시각: ${createdAt}`,
+    `문의 유형: ${input.type}`,
+    `성함: ${input.name}`,
+    `연락처: ${input.phone}`,
+    "문의 내용:",
+    input.message,
+  ].join("\n");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendApiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: recipients,
+      subject,
+      html,
+      text,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Failed to send inquiry email:", errorText);
+    return {
+      sent: false,
+      skipped: false,
+      reason: errorText,
+    };
+  }
+
+  return {
+    sent: true,
+    skipped: false,
+  };
+}

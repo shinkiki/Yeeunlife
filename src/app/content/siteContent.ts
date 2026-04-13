@@ -27,9 +27,7 @@ export const siteContent = {
   openingDate: "2019-10-01",
   businessAddress: "경기도 양주시 백석읍 양주산성로 838-71 서광상가 B3호",
   businessAddressLines: [
-    "경기도 양주시 백석읍",
-    "양주산성로 838-71",
-    "서광상가 B3호",
+    "경기도 양주시 백석읍 양주산성로 838-71 서광상가 B3호",
   ],
   businessType: "서비스, 도소매업",
   businessItems: "장의·장묘·장례서비스, 장례용품",

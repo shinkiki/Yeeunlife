@@ -7,6 +7,7 @@ export function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const logoSrc = `${import.meta.env.BASE_URL}logo-vector.svg`;
+  const adminEnabled = import.meta.env.DEV;
 
   const navLinks = [
     { path: "/company", label: "회사소개" },
@@ -49,7 +50,7 @@ export function Layout() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6">
+            <nav className="hidden lg:flex items-center gap-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
@@ -61,17 +62,19 @@ export function Layout() {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                to="/admin"
-                className="ml-4 text-xs bg-slate-100 text-slate-500 px-3 py-1 rounded hover:bg-slate-200 transition-colors"
-              >
-                관리자
-              </Link>
+              {adminEnabled && (
+                <Link
+                  to="/admin"
+                  className="ml-4 text-xs bg-slate-100 text-slate-500 px-3 py-1 rounded hover:bg-slate-200 transition-colors"
+                >
+                  관리자
+                </Link>
+              )}
             </nav>
 
             {/* Mobile Menu Toggle */}
             <button
-              className="md:hidden p-2 text-slate-600"
+              className="lg:hidden p-2 text-slate-600"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -81,7 +84,7 @@ export function Layout() {
 
         {/* Mobile Nav */}
         {isMenuOpen && (
-          <div className="md:hidden border-t border-slate-100 bg-white">
+          <div className="lg:hidden border-t border-slate-100 bg-white">
             <div className="flex flex-col px-4 py-2">
               {navLinks.map((link) => (
                 <Link
@@ -95,13 +98,15 @@ export function Layout() {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                to="/admin"
-                onClick={() => setIsMenuOpen(false)}
-                className="py-3 text-sm text-slate-400 font-medium"
-              >
-                관리자 모드
-              </Link>
+              {adminEnabled && (
+                <Link
+                  to="/admin"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="py-3 text-sm text-slate-400 font-medium"
+                >
+                  관리자 모드
+                </Link>
+              )}
             </div>
           </div>
         )}
